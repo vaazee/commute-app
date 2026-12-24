@@ -106,15 +106,14 @@ The bus section in `OfficeModeView` shows Citi Bike dock availability at the nea
 
 `LocationService.didUpdateLocations` calls `ModeManager.shared.update(from:)` directly. Earlier wiring via SwiftUI `.onChange(of: location.current?.latitude)` was flaky. Keep the direct call.
 
-## Device install (free Apple ID)
+## Device install (TestFlight, paid account)
 
-User installs directly from Xcode with a free Apple ID:
-- Team set in Signing & Capabilities, automatic signing on.
-- Bundle ID may need to be changed to `com.<something-unique>.CommuteApp` since free accounts can't reuse claimed IDs.
-- Free provisioning expires every 7 days → re-build-and-run from Xcode to refresh.
-- iPhone needs **Settings → Privacy & Security → Developer Mode** on.
+Owner enrolled in the paid Apple Developer Program in December 2026. Distribution is TestFlight **internal testing only**; no App Store release planned.
 
-No paid developer account, no TestFlight, no App Store distribution planned.
+- Upload: `TEAM_ID=<paid team id> scripts/testflight.sh`. `--check` does an unsigned archive only (no account, no upload).
+- The script sets a UTC-timestamp build number on the command line, so don't bump `CURRENT_PROJECT_VERSION` by hand. `Info.plist` must keep reading `$(CURRENT_PROJECT_VERSION)` / `$(MARKETING_VERSION)` or the override is silently ignored.
+- The target is iPhone-only (`TARGETED_DEVICE_FAMILY = 1`). Portrait-only plus iPad support fails App Store Connect validation.
+- TestFlight builds expire after 90 days. Refresh the GTFS database before uploading (delete `scripts/.cache/bus_data.zip` first, or the script reuses the old feed).
 
 ## Git hygiene
 
@@ -128,6 +127,6 @@ Don't be helpful by adding:
 - A settings screen, address picker, or multi-user support.
 - Automated tests. Verification is manual (see README "Testing").
 - Background refresh, push notifications, widgets, complications.
-- A paid-account feature gate or TestFlight config.
+- A paid-account feature gate, external TestFlight testing, or App Store release setup.
 - Real-time NJ Transit bus tracking as first-class data (the References link to MyBusNow is the workaround).
 - Accessibility/Dynamic Type polish (not rejected, just not yet prioritized — ask before spending time on it).
